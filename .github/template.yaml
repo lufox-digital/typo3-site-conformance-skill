@@ -19,3 +19,5 @@ template: skill
 intentional-drift:
   - path: .github/workflows/lint.yml
     reason: shellcheck-severity style, stricter than the template default
+  - path: .github/workflows/tests.yml
+    reason: python_glob is narrowed to tests/*.py, so nothing under tests/ subdirectories runs as a test

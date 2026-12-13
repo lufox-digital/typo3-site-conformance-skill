@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: Lufox Digital GmbH
 # /// script
+# requires-python = ">=3.11"
 # dependencies = ["PyYAML>=6"]
 # ///
 """Gold-standard TYPO3 v14 conformance checker.

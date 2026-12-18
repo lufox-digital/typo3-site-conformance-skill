@@ -113,6 +113,50 @@ the backend is reset on the next deploy. On a demo instance that is usually what
 you want — the seed stays the single source of truth — but it is a behaviour
 change and belongs in the PR body, not in a footnote.
 
+## 5. A seed that replays on every deploy must not undo a migration
+
+When a deploy or update target runs the seed again after the upgrade wizards
+(for example a `make update` that runs `upgrade:run` and then the seed), the seed
+is a second writer to rows a wizard has already migrated. The replay writes the
+pre-migration value back, and nothing reports it. Seen in practice: a wizard
+cleared a record's `source_uid` when it switched the record to a criteria-based
+selection mode; the next replay restored `source_uid`, because the seed's
+`UPDATE` matched by uid alone.
+
+Give every seed statement that writes a column an upgrade wizard changes a
+condition that only a row not yet migrated meets, in addition to the identity
+condition of section 1. In an `UPDATE` both go into the `WHERE` clause:
+
+```sql
+UPDATE tx_example_record
+   SET source_uid = 42
+ WHERE uid = 7 AND pid = 1
+   AND selection_mode = 'manual';   -- the wizard sets 'criteria' and clears source_uid
+```
+
+`ON DUPLICATE KEY UPDATE` has no `WHERE` clause, so there the condition joins the
+others in the `IF()` of section 4:
+
+```sql
+INSERT INTO tx_example_record (uid, pid, selection_mode, source_uid)
+VALUES (7, 1, 'manual', 42)
+ON DUPLICATE KEY UPDATE
+  source_uid = IF(pid = VALUES(pid) AND selection_mode = 'manual',
+                  VALUES(source_uid), source_uid);
+```
+
+Do not assign the column the condition reads (`selection_mode` here) in a
+statement that updates existing rows: a replay that sets it back to `'manual'`
+makes the row count as not migrated again.
+
+Where no column tells a migrated row from an unmigrated one, move the statement
+into a seed that runs only on a fresh installation. Test the pair, not the seed
+alone: run the wizard, run the seed again, and assert that the migrated value is
+still there.
+
+This section is about values a wizard changes. Resetting what an editor changed
+remains the deliberate consequence of section 4.
+
 ## Quality gates on the seed file
 
 A seed is fixture data, not deduplicable code: every showcase page is an INSERT

@@ -113,6 +113,32 @@ the backend is reset on the next deploy. On a demo instance that is usually what
 you want — the seed stays the single source of truth — but it is a behaviour
 change and belongs in the PR body, not in a footnote.
 
+## 5. A seed that replays on every deploy must not undo a migration
+
+When a deploy or update target runs the seed again after the upgrade wizards
+(for example a `make update` that runs `upgrade:run` and then the seed), each
+`UPDATE` in the seed is a second writer to the same rows. An upgrade wizard migrates a record, the replay
+writes the pre-migration value back, and nothing reports it. Seen in practice: a
+wizard cleared a record's `source_uid` when it switched the record to a
+criteria-based selection mode; the next replay restored `source_uid`, because the
+seed's `UPDATE` matched by uid alone.
+
+Every seed `UPDATE`, including the `ON DUPLICATE KEY UPDATE` of section 4, that
+can touch a column an upgrade wizard or an editor
+changes guards that column in its `WHERE` clause on the state the migration
+produces, so a migrated row no longer matches:
+
+```sql
+UPDATE tx_example_record
+   SET source_uid = 42
+ WHERE uid = 7
+   AND selection_mode = 'manual';   -- the wizard sets 'criteria' and clears source_uid
+```
+
+Where no such state column exists, move the statement into a fresh-install-only
+seed instead of the replayed one. Test the pair, not the seed alone: run the
+wizard, run the seed again, and assert the migrated value is still there.
+
 ## Quality gates on the seed file
 
 A seed is fixture data, not deduplicable code: every showcase page is an INSERT

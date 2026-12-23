@@ -125,7 +125,9 @@ selection mode; the next replay restored `source_uid`, because the seed's
 
 Give every seed statement that writes a column an upgrade wizard changes a
 condition that only a row not yet migrated meets, in addition to the identity
-condition of section 1. In an `UPDATE` both go into the `WHERE` clause:
+condition of section 1. In an `UPDATE` both go into the `WHERE` clause; columns no
+wizard changes, such as `bodytext`, go into an `UPDATE` of their own, so that
+corrections still reach a migrated row:
 
 ```sql
 UPDATE tx_example_record
@@ -149,8 +151,11 @@ Do not assign the column the condition reads (`selection_mode` here) in a
 statement that updates existing rows: a replay that sets it back to `'manual'`
 makes the row count as not migrated again.
 
-Where no column tells a migrated row from an unmigrated one, move the statement
-into a seed that runs only on a fresh installation. Test the pair, not the seed
+Where no column tells a migrated row from an unmigrated one, leave the wizard's
+column out of every replayed `UPDATE` and out of the `ON DUPLICATE KEY UPDATE`
+list, and keep it in the `INSERT` values: a new record gets its value, an existing
+one is not touched. Write a record that is added after the wizard has run in the
+migrated form, because the wizard normally does not run again. Test the pair, not the seed
 alone: run the wizard, run the seed again, and assert that the migrated value is
 still there.
 

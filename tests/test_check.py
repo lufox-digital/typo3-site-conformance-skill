@@ -1057,7 +1057,12 @@ class HelperTest(unittest.TestCase):
         self.assertFalse(check._block_pinned(f"tag: latest  # {DIGEST}"))
 
     def test_git_unavailable_falls_back(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
+        # The temporary directory can lie inside another repository; git stops there.
+        ceiling = {"GIT_CEILING_DIRECTORIES": tempfile.gettempdir()}
+        with (
+            unittest.mock.patch.dict("os.environ", ceiling),
+            tempfile.TemporaryDirectory() as tmp,
+        ):
             root = pathlib.Path(tmp)
             ctx = check.Ctx(root)
             # not a repository: ls-files fails -> None, ls-files --error-unmatch -> False

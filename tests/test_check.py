@@ -239,17 +239,14 @@ def _git(root: pathlib.Path, *args: str) -> None:
 
 
 def build_repo(root: pathlib.Path, files: Mapping[str, str | None]) -> pathlib.Path:
-    """Write `files` below `root` (a None value skips the file), add the
-    CLAUDE.md -> AGENTS.md symlink and stage everything in a fresh git index."""
+    """Write `files` below `root` (a None value skips the file) and stage
+    everything in a fresh git index."""
     for rel, content in files.items():
         if content is None:
             continue
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content, encoding="utf-8")
-    link = root / "CLAUDE.md"
-    if "AGENTS.md" in files and files["AGENTS.md"] is not None:
-        link.symlink_to("AGENTS.md")
     _git(root, "init", "-q")
     _git(root, "add", "-A")
     return root
@@ -608,13 +605,7 @@ MUTATIONS = {
         None,
     ),
     "DOC-001": (_set("AGENTS.md", None), None),
-    "DOC-002": (
-        None,
-        lambda root: (
-            (root / "CLAUDE.md").unlink(),
-            (root / "CLAUDE.md").write_text("# copy\n"),
-        ),
-    ),
+    "DOC-002": (None, lambda root: (root / "CLAUDE.md").symlink_to("AGENTS.md")),
     "DOC-003": (_replace("README.md", "`make install`", "`composer install`"), None),
 }
 

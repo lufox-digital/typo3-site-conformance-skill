@@ -1,8 +1,8 @@
 {
   "version": "1.0.0",
   "reference": "https://pages.nrdev.de/typo3/typo3-project-standard",
-  "catalogue_snapshot": "2026-08-07",
-  "catalogue_sha256": "770143fb33b2c55a4399958c3ab44678112a8520fae9b34815f1a4e162a90847",
+  "catalogue_snapshot": "2026-12-28",
+  "catalogue_sha256": "9f859e71e72b1473f8a953e2a5031e910e226b4d90c831640ca3b230e2f8bc7f",
   "weights": {
     "error": 10,
     "warning": 5,
@@ -604,10 +604,10 @@
     {
       "code": "DOC-002",
       "category": "DOC",
-      "severity": "error",
-      "weight": 10,
+      "severity": "warning",
+      "weight": 5,
       "scope": "repo",
-      "requirement": "CLAUDE.md must exist as a symlink to AGENTS.md"
+      "requirement": "No CLAUDE.md, not even as a symlink: AGENTS.md is the one instruction file"
     },
     {
       "code": "DOC-003",

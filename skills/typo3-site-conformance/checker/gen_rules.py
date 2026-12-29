@@ -31,8 +31,8 @@ import pathlib
 
 # Pinned mirror of the published ruleset — see module docstring (CONF-07).
 CATALOGUE_VERSION = "1.0.0"
-CATALOGUE_SNAPSHOT = "2026-08-07"
-CATALOGUE_SHA256 = "770143fb33b2c55a4399958c3ab44678112a8520fae9b34815f1a4e162a90847"
+CATALOGUE_SNAPSHOT = "2026-12-28"
+CATALOGUE_SHA256 = "9f859e71e72b1473f8a953e2a5031e910e226b4d90c831640ca3b230e2f8bc7f"
 
 # (code, category, severity, scope, requirement)
 RULES = [
@@ -534,9 +534,9 @@ RULES = [
     (
         "DOC-002",
         "DOC",
-        "error",
+        "warning",
         "repo",
-        "CLAUDE.md must exist as a symlink to AGENTS.md",
+        "No CLAUDE.md, not even as a symlink: AGENTS.md is the one instruction file",
     ),
     (
         "DOC-003",

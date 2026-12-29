@@ -50,7 +50,7 @@ Lufox-internal and optional. Propose rule changes in `gen_rules.py`.
 | `DEPLOY` | Valkey (auth + eviction + no persistence); ofelia scheduler via socket-proxy; weekly restore-verification; logs to stdout/stderr |
 | `DEP` | declared PHP platform constraint; no dev-branch constraints; `minimum-stability: stable`; committed lock |
 | `SEC` | no committed secrets (settings.php/additional.php secret-free, env-driven); no committed live-env files; no debug/host wildcards |
-| `DOC` | `AGENTS.md` + `CLAUDE.md`→symlink; `README` documents setup/env/make |
+| `DOC` | `AGENTS.md` as the one instruction file, no `CLAUDE.md` beside it, also not as a symlink; `README` documents setup/env/make |
 
 ## Workflow
 

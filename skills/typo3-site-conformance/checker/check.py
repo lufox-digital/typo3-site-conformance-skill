@@ -1091,10 +1091,10 @@ def c_doc001(x):
 
 
 def c_doc002(x):
-    p = x.root / "CLAUDE.md"
+    # lexists: a symlink counts too, also a dangling one.
     return (
-        p.is_symlink() and os.readlink(p) == "AGENTS.md",
-        "CLAUDE.md -> AGENTS.md symlink",
+        not os.path.lexists(x.root / "CLAUDE.md"),
+        "no CLAUDE.md beside AGENTS.md",
     )
 
 
